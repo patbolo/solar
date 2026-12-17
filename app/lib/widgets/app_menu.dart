@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum AppRoute { home, settings }
+enum AppRoute { home, solarGeneration, settings }
 
 /// Hamburger popup menu to be placed in the AppBar actions of every screen.
 /// [currentRoute] highlights the active item.
@@ -23,6 +23,7 @@ class AppMenu extends StatelessWidget {
       onSelected: onNavigate,
       itemBuilder: (_) => [
         _item(AppRoute.home, Icons.home_outlined, 'Home'),
+        _item(AppRoute.solarGeneration, Icons.show_chart, 'Solar generation'),
         _item(AppRoute.settings, Icons.solar_power_outlined, 'Settings'),
       ],
     );

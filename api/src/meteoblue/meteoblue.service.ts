@@ -4,7 +4,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { Repository } from 'typeorm';
+import { Between, Repository } from 'typeorm';
 import { MeteoBlueResponse, SolarForecastParams } from './meteoblue.types';
 import { MeteobluePrediction } from './meteoblue-prediction.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -115,5 +115,20 @@ export class MeteoBlueService {
         return await this.meteoBluePredictionRepository.save(record);
       })
     );
+  }
+
+  async getPredictionsForDay(day: DateTime) {
+    const midnight = day.set({hour: 0, minute: 0, second: 0, millisecond: 0});
+    const endOfDay = day.set({hour: 23, minute: 55, second: 0, millisecond: 0});
+    return await this.meteoBluePredictionRepository.find({
+      where: [
+        {
+          timestamp: Between(midnight.toJSDate(), endOfDay.toJSDate()),
+        }
+      ],
+      order: {
+        timestamp: 'ASC',
+      },
+    });
   }
 }

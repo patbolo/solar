@@ -1,19 +1,12 @@
-import { Controller, forwardRef, Get, Inject, Query } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { TeslaApiService, TeslaEnergyHistoryResponse } from './tesla-api.service';
 import { DateTime } from 'luxon';
-import { MeteoBlueResponse } from 'src/meteoblue/meteoblue.types';
-import * as fs from 'fs';
-import { TeslaEnergyHistory } from './tesla-energy-history.entity';
 import { PredictionService } from 'src/prediction/prediction.service';
-import { SiteService } from 'src/site/site.service';
 import { MeteoBlueService } from 'src/meteoblue/meteoblue.service';
 
 @Controller('api/v1/energy')
 export class TeslaEnergyController {
   constructor(
-    private readonly siteService: SiteService,
-    private readonly meteoBlueService: MeteoBlueService,
-    private readonly predictionService: PredictionService,
     private readonly teslaApiService: TeslaApiService,
   ) {}
 
@@ -112,25 +105,5 @@ export class TeslaEnergyController {
       batteryCharge = (batteryProtectionThreshold * batteryCapacity) - batteryLevel;
     }
     return batteryCharge
-  }
-
-  @Get('predict')
-  async getEnergyPrediction(): Promise<any> {
-    let today = DateTime.now();
-    const params = this.siteService.getSite();
-
-    const useMock = 'true';
-    const forecast = await this.meteoBlueService.getSolarForecast(
-      today,
-      {
-        ...params,
-        useMock: useMock === 'true',
-      }
-    );
-    const results = await this.predictionService.predict(today, forecast);
-    //console.log(results);
-    const homeUsage = results[0].prediction.map(prediction => prediction.estimation.homeUsage);
-    //console.log(homeUsage.join(','))
-    return Object.fromEntries(results.map(({ siteId, history, prediction }) => [siteId, {prediction}]));
   }
 }

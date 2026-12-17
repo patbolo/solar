@@ -6,7 +6,7 @@ export class TeslaEnergyHistory {
   id: number;
 
   @Column()
-  timestamp: Date;
+  timestamp: string;
 
   @Column("float")
   solar_energy_exported: number;

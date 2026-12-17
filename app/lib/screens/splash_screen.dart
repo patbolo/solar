@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/config_storage_service.dart';
-import 'solar_panels_screen.dart';
-import 'home_screen.dart';
+import 'app_routes.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -45,11 +44,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => configs.isEmpty
-            ? const SolarPanelsScreen()
-            : const HomeScreen(),
-      ),
+      configs.isEmpty ? settingsRoute() : solarGenerationRoute(),
     );
   }
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Between, MoreThan, MoreThanOrEqual, Repository } from 'typeorm';
 import { DateTime } from 'luxon';
 import { MeteoBlueResponse } from 'src/meteoblue/meteoblue.types';
 import { TeslaApiService, TeslaEnergyHistoryResponse } from 'src/tesla/tesla-api.service';
@@ -159,9 +159,6 @@ export class PredictionService {
     const timeslots: Record<string, any> = {};
     for (let h=0; h< 24; h++) {
       for (let mn=0; mn< 60; mn+=5) {
-        const acc:{
-          solarProduction: number
-        }[] = [];        
         const timestamp = day.set({ hour: h, minute: mn });
         const solarProductionTimestamp = timestamp.toFormat('yyyy-MM-dd') + ' ' + (new String(h)).padStart(2, '0') + ':' + (new String(mn)).padStart(2, '0')
         const solarProductionIndex = solar.data_xmin.time.findIndex((entry) => entry.toString().includes(solarProductionTimestamp));
@@ -358,5 +355,20 @@ export class PredictionService {
       }      
     }
     return Promise.all(dbOps);
+  }
+
+  async getPredictionsForDay(day: DateTime) {
+    const midnight = day.set({hour: 0, minute: 0, second: 0, millisecond: 0});
+    const endOfDay = day.set({hour: 23, minute: 55, second: 0, millisecond: 0});
+    return await this.predictionRepository.find({
+      where: [
+        {
+          timestamp: Between(midnight.toJSDate(), endOfDay.toJSDate()),
+        }
+      ],
+      order: {
+        timestamp: 'ASC',
+      },
+    });
   }
 }

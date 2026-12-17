@@ -3,7 +3,7 @@ import '../models/solar_panel_config.dart';
 import '../services/config_storage_service.dart';
 import '../widgets/app_menu.dart';
 import 'add_config_screen.dart';
-import 'home_screen.dart';
+import 'app_routes.dart';
 
 class SolarPanelsScreen extends StatefulWidget {
   const SolarPanelsScreen({super.key});
@@ -67,11 +67,13 @@ class _SolarPanelsScreenState extends State<SolarPanelsScreen> {
           AppMenu(
             currentRoute: AppRoute.settings,
             onNavigate: (route) {
-              if (route == AppRoute.home) {
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (_) => const HomeScreen()),
-                  (r) => false,
-                );
+              switch (route) {
+                case AppRoute.home:
+                  Navigator.of(context).pushAndRemoveUntil(homeRoute(), (r) => false);
+                case AppRoute.solarGeneration:
+                  Navigator.of(context).pushAndRemoveUntil(solarGenerationRoute(), (r) => false);
+                case AppRoute.settings:
+                  break;
               }
             },
           ),

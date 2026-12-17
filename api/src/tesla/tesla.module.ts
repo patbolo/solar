@@ -7,7 +7,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { TeslaEnergyHistory } from './tesla-energy-history.entity';
 import { TeslaFleetAPIToken } from './tesla-fleet-api-token.entity';
 import { PredictionModule } from 'src/prediction/prediction.module';
-import { SiteModule } from 'src/site/site.module';
 import { MeteoBlueModule } from 'src/meteoblue/meteoblue.module';
 
 @Module({
@@ -15,7 +14,6 @@ import { MeteoBlueModule } from 'src/meteoblue/meteoblue.module';
     HttpModule,
     TypeOrmModule.forFeature([TeslaEnergyHistory, TeslaFleetAPIToken]),
     PredictionModule,
-    SiteModule,
     MeteoBlueModule,
   ],
   providers: [TeslaAuthService, TeslaApiService],
