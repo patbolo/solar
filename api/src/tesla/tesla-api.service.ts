@@ -102,11 +102,14 @@ export class TeslaApiService {
   ): Promise<T> {
     const baseUrl = this.configService.getOrThrow<string>('TESLA_BASE_API_URL');
 
-    const tokenRecord = await this.teslaFleetAPITokenRepository.findOneBy({user_id: user.id});
+    let tokenRecord = await this.teslaFleetAPITokenRepository.findOneBy({user_id: user.id});
     if (!tokenRecord) {
       // TODO Handle better
       console.log('Token not found');
-      throw new Error('No token record found');
+      //throw new Error('No token record found');
+      tokenRecord = this.teslaFleetAPITokenRepository.create({
+        expires: new Date('1970-01-01T00:00:00Z')
+      });
     }
 
     const now = DateTime.now();
